@@ -95,6 +95,60 @@ describe("player-system scene-object extensions", () => {
     ).toBe("combat-safe");
   });
 
+  it("rejects another object's focus-pane even when both export the same point", () => {
+    const result = validateSceneObjectPlayerSystemManifest({
+      ...manifest,
+      objects: [...manifest.objects, { ...manifest.objects[0], id: "npc-core" }],
+      focusScreens: [
+        ...(manifest.focusScreens ?? []),
+        {
+          id: "npc-missions-pane",
+          objectId: "npc-core",
+          anchorId: "focus-pane-anchor",
+          paneId: "missions",
+          variant: "single-pane",
+        },
+      ],
+    });
+
+    expect(result.valid).toBe(false);
+    expect(result.value).toBeUndefined();
+    expect(result.issues).toEqual([
+      expect.objectContaining({
+        code: "invalid-reference",
+        path: "$.focusScreens[1].anchorId",
+      }),
+    ]);
+  });
+
+  it.each([
+    ["missing-anchor", "missing-reference", "Focus-screen anchorId must reference an exported anchor."],
+    ["target-reticle-anchor", "invalid-reference", "Focus screens must bind to focus-pane anchors."],
+  ])("preserves the diagnostic for %s", (anchorId, code, message) => {
+    const result = validateSceneObjectPlayerSystemManifest({
+      ...manifest,
+      focusScreens: [{ ...manifest.focusScreens?.[0], anchorId }],
+    });
+
+    expect(result.valid).toBe(false);
+    expect(result.issues).toEqual([{ code, path: "$.focusScreens[0].anchorId", message }]);
+  });
+
+  it("reports unresolved object IDs without blaming a valid anchor", () => {
+    const result = validateSceneObjectPlayerSystemManifest({
+      ...manifest,
+      focusScreens: [
+        { ...manifest.focusScreens?.[0], objectId: "missing-object" },
+        { ...manifest.focusScreens?.[0], id: "other-pane", objectId: null },
+      ],
+    });
+
+    expect(result.issues).toEqual([
+      expect.objectContaining({ code: "missing-reference", path: "$.focusScreens[0].objectId" }),
+      expect.objectContaining({ code: "invalid-type", path: "$.focusScreens[1].objectId" }),
+    ]);
+  });
+
   it("rejects missing locale keys and invalid focus-pane references", () => {
     const result = validateSceneObjectPlayerSystemManifest({
       ...manifest,
