@@ -15,7 +15,8 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
   - (placeholder)
 
 - **Fixed**
-  - (placeholder)
+  - Reject Player System focus screens that bind to another object's focus-pane
+    anchor and report the invalid anchor reference (#11).
 
 - **Security**
   - (placeholder)

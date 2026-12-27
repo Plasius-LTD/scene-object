@@ -291,6 +291,7 @@ function validateFocusScreenDefinition(
     focusScreenIds.add(value.id);
   }
 
+  let ownerId: string | undefined;
   if (!validateKebabId(value.objectId, `${path}.objectId`, issues)) {
     valid = false;
   } else if (!objectsById.has(value.objectId)) {
@@ -300,6 +301,8 @@ function validateFocusScreenDefinition(
       message: "Focus-screen objectId must reference an existing scene object.",
     });
     valid = false;
+  } else {
+    ownerId = value.objectId;
   }
 
   if (!validateKebabId(value.anchorId, `${path}.anchorId`, issues)) {
@@ -318,6 +321,13 @@ function validateFocusScreenDefinition(
         code: "invalid-reference",
         path: `${path}.anchorId`,
         message: "Focus screens must bind to focus-pane anchors.",
+      });
+      valid = false;
+    } else if (ownerId !== undefined && anchor.objectId !== ownerId) {
+      pushIssue(issues, {
+        code: "invalid-reference",
+        path: `${path}.anchorId`,
+        message: "The focus-pane anchor must belong to the same object as the focus screen.",
       });
       valid = false;
     }

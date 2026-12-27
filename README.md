@@ -23,6 +23,10 @@ This package is controlled by a site-owned feature flag:
 - `scene.object.runtime.enabled`
 - Player System interface extensions inherit `isekai.player-system.interface.enabled`
 
+The site evaluates `isekai.player-system.interface.enabled` before using Player
+System extensions. Disable it to stop using those extensions and fall back to
+the base scene. The validator always checks ownership when called.
+
 ## Package exports
 
 - `SceneObjectManifest` and `SceneObjectDefinition`
@@ -50,7 +54,7 @@ npm run pack:check
 - attachment points and links must reference existing objects/points
 - state visibility and object references must be structurally valid
 - Player System anchors must reference exported object attachment points
-- focus screens must bind to `focus-pane` anchors and declare a bounded presentation variant
+- focus screens must declare a bounded presentation variant and bind to a `focus-pane` anchor with the same `objectId`. A matching attachment point on another object is insufficient. Cross-object bindings produce `invalid-reference` at `$.focusScreens[index].anchorId`
 
 <!-- BEGIN PLASIUS RELEASE INTEGRITY -->
 ## Release integrity
